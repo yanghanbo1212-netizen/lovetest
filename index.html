@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <title>Love & Shadow: 深度恋爱人格光影解析</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            /* High Saturation Palette */
+            --bg-base: #fff0f5; /* LavenderBlush */
+            --primary-pop: #FF007F; /* Bright Rose */
+            --secondary-pop: #FF1493; /* Deep Pink */
+            --deep-purple: #4A044E; /* Deep Purple for text */
+            --soft-purple: #86198f;
+            --accent-yellow: #FCD34D;
+            
+            --glass-bg: rgba(255, 255, 255, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.8);
+            --card-shadow: 0 25px 50px -12px rgba(255, 0, 127, 0.25);
+        }
+
+        body {
+            font-family: 'Montserrat', 'Noto Serif SC', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--deep-purple);
+            background-image: radial-gradient(#FF007F 0.5px, transparent 0.5px), radial-gradient(#FF007F 0.5px, #fff0f5 0.5px);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            background-attachment: fixed; /* Dot pattern stays */
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Typography Overrides */
+        h1, h2, h3, .serif-font {
+            font-family: 'Playfair Display', 'Noto Serif SC', serif;
+        }
+
+        /* Vibrant Ambient Light */
+        .ambient-light {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(90px);
+            z-index: -1;
+            opacity: 0.6;
+            animation: float 10s infinite ease-in-out alternate;
+            mix-blend-mode: multiply;
+        }
+        .light-1 { top: -10%; right: -10%; width: 600px; height: 600px; background: #fda4af; } /* Rose 300 */
+        .light-2 { bottom: -10%; left: -10%; width: 700px; height: 700px; background: #f9a8d4; animation-delay: -2s; } /* Pink 300 */
+        .light-3 { top: 40%; left: 40%; width: 400px; height: 400px; background: #f0abfc; animation-delay: -5s; } /* Fuchsia 300 */
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, -20px) scale(1.1); }
+        }
+
+        /* Glass Panel - Frosty & Glossy */
+        .glass-morphism {
+            background: var(--glass-bg);
+            backdrop-filter: blur(30px) saturate(180%);
+            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            border: 2px solid var(--glass-border);
+            box-shadow: var(--card-shadow);
+        }
+
+        /* Buttons & Interactions */
+        .btn-primary {
+            background: linear-gradient(135deg, #FF007F 0%, #be123c 100%);
+            color: white;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 10px 25px -5px rgba(255, 0, 127, 0.4);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .btn-primary:hover {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 20px 35px -5px rgba(255, 0, 127, 0.5);
+            filter: brightness(1.1);
+        }
+
+        .option-card {
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+            background: rgba(255,255,255,0.7);
+        }
+        @media (hover: hover) {
+            .option-card:hover {
+                background: #fff;
+                border-color: #f472b6;
+                transform: translateX(5px);
+                box-shadow: 0 4px 20px rgba(255, 0, 127, 0.15);
+            }
+        }
+        .option-card:active {
+            transform: scale(0.98);
+        }
+        .option-card.selected {
+            background: #fce7f3;
+            border-color: #FF007F;
+            color: #831843;
+        }
+        .option-indicator {
+            transition: all 0.3s ease;
+        }
+        .option-card.selected .option-indicator {
+            background-color: #FF007F;
+            border-color: #FF007F;
+            transform: scale(1.1);
+        }
+
+        /* Animations */
+        .fade-enter { animation: fadeEnter 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+        @keyframes fadeEnter { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Flip Card */
+        .flip-card { perspective: 1000px; }
+        .flip-inner { position: relative; width: 100%; height: 100%; transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); transform-style: preserve-3d; }
+        .flipped .flip-inner { transform: rotateY(180deg); }
+        .flip-front, .flip-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 1.5rem; }
+        .flip-front { background: white; z-index: 2; border: 1px solid rgba(255,255,255,0.5); }
+        .flip-back { background: linear-gradient(160deg, #fce7f3 0%, #fff 100%); transform: rotateY(180deg); border: 4px solid white; box-shadow: inset 0 0 20px rgba(255,0,127,0.1); }
+
+        /* Scrollbar */
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #fbcfe8; border-radius: 10px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #f472b6; }
+        
+        #radar-wrap canvas { max-width: 100%; }
+        
+        /* Mobile: safe area & prevent overflow */
+        body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+        .result-left { padding-bottom: env(safe-area-inset-bottom, 0); }
+        .result-right { padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0)); }
+        
+        /* 流动屏：结果页整页一列滚动，上方不固定 */
+        @media (max-width: 767px) {
+            #app-container { min-height: 100vh; height: 100vh; max-height: 100dvh; }
+            #radar-wrap { max-width: 220px; margin: 0 auto; height: 200px; min-height: 200px; }
+        }
+        @media (min-width: 768px) {
+            #radar-wrap { height: 280px; min-height: 280px; }
+        }
+        
+        /* Highlight text selection color */
+        ::selection {
+            background: #FF007F;
+            color: white;
+        }
+    </style>
+</head>
+<body class="flex justify-center items-center p-3 sm:p-4 md:p-8 min-h-[100dvh]">
+
+    <!-- Ambient Background -->
+    <div class="ambient-light light-1"></div>
+    <div class="ambient-light light-2"></div>
+    <div class="ambient-light light-3"></div>
+
+    <main id="app-container" class="w-full max-w-[1000px] h-[92dvh] sm:h-[90vh] md:h-[85vh] relative glass-morphism rounded-2xl md:rounded-[2.5rem] overflow-hidden flex flex-col md:flex-row shadow-2xl ring-1 ring-white/50">
+        
+        <!-- 1. LANDING SECTION -->
+        <section id="landing" class="absolute inset-0 z-20 flex flex-col items-center justify-center p-4 sm:p-8 md:p-16 text-center bg-white/30 fade-enter overflow-y-auto custom-scroll">
+            <div class="mb-4 sm:mb-8 p-5 sm:p-8 rounded-full bg-white shadow-xl ring-4 ring-pink-50">
+                <i class="fa-solid fa-heart-pulse text-5xl sm:text-6xl text-[#FF007F]"></i>
+            </div>
+            <h1 class="text-4xl sm:text-5xl md:text-7xl font-bold text-[#4A044E] mb-3 md:mb-4 tracking-tight leading-none drop-shadow-sm">
+                Love <span class="text-[#FF007F] italic">&</span> Shadow
+            </h1>
+            <p class="text-sm sm:text-lg md:text-xl text-[#831843] font-bold mb-6 sm:mb-10 tracking-widest uppercase bg-pink-100/50 px-3 py-1 rounded-full border border-pink-200">恋爱人格光影深度解析</p>
+            
+            <div class="max-w-md text-[#4A044E] mb-8 sm:mb-12 space-y-3 sm:space-y-4 leading-relaxed font-medium text-sm sm:text-base">
+                <p>我们向往<span class="bg-pink-200 px-1 rounded">光明的爱</span>，<br>却往往被潜意识里的阴影所支配。</p>
+                <p class="text-xs sm:text-sm opacity-80">本测试将剥离社交伪装，<br>直视你关系中的<span class="font-bold text-[#FF007F]">控制</span>、<span class="font-bold text-[#FF007F]">不安</span>与<span class="font-bold text-[#FF007F]">渴望</span>。</p>
+            </div>
+
+            <button onclick="app.start()" class="btn-primary px-10 sm:px-14 py-3 sm:py-4 rounded-full text-base sm:text-xl font-bold tracking-widest uppercase min-h-[48px]">
+                Start Analysis
+            </button>
+            <p class="mt-6 text-[10px] text-[#831843] uppercase tracking-widest font-bold opacity-60">35 Questions · Deep Psychology</p>
+        </section>
+
+        <!-- 2. QUIZ SECTION -->
+        <section id="quiz" class="hidden absolute inset-0 z-10 flex flex-col bg-white/60">
+            <!-- Progress Header -->
+            <div class="h-16 sm:h-20 md:h-24 px-4 sm:px-6 md:px-16 flex items-center justify-between border-b border-pink-100/50 bg-white/40 backdrop-blur-sm flex-shrink-0">
+                <div class="flex flex-col min-w-0">
+                    <span class="text-[10px] uppercase tracking-[0.2em] text-[#FF007F] font-bold mb-0.5">Question</span>
+                    <span class="serif-font text-2xl sm:text-3xl text-[#4A044E] font-bold"><span id="q-num">01</span><span class="text-pink-300 text-lg sm:text-xl font-normal">/35</span></span>
+                </div>
+                <div class="w-24 sm:w-32 md:w-48 h-2 bg-pink-100 rounded-full overflow-hidden shadow-inner flex-shrink-0 ml-2">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-[#FF007F] to-[#be123c] transition-all duration-500 ease-out shadow-[0_0_10px_rgba(255,0,127,0.5)]" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="flex-grow flex flex-col justify-center items-center p-4 sm:p-6 md:p-20 overflow-y-auto custom-scroll min-h-0">
+                <div id="question-container" class="max-w-2xl w-full fade-enter">
+                    <h3 id="q-text" class="text-lg sm:text-2xl md:text-4xl serif-font font-bold text-[#4A044E] mb-6 sm:mb-12 leading-tight text-center md:text-left drop-shadow-sm break-words">
+                        <!-- JS Injected -->
+                    </h3>
+                    
+                    <div id="options-list" class="space-y-4">
+                        <!-- JS Injected Options -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. LOADING SECTION -->
+        <section id="loading" class="hidden absolute inset-0 z-30 flex flex-col items-center justify-center bg-white/80 backdrop-blur-xl">
+            <div class="relative w-32 h-32 mb-8">
+                <div class="absolute inset-0 rounded-full border-4 border-pink-100"></div>
+                <div class="absolute inset-0 rounded-full border-4 border-[#FF007F] border-t-transparent animate-spin"></div>
+                <i class="fa-solid fa-heart absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-[#FF007F] text-3xl animate-pulse"></i>
+            </div>
+            <h4 class="text-2xl serif-font text-[#4A044E] font-bold tracking-wide mb-2">Analyzing Patterns...</h4>
+            <p id="loading-msg" class="text-xs text-[#FF007F] uppercase tracking-widest font-bold bg-pink-50 px-3 py-1 rounded-full">Connecting to subconscious</p>
+        </section>
+
+        <!-- 4. RESULT SECTION：整页流动滚动，上方不固定（移动端/桌面端均单列流） -->
+        <section id="result" class="hidden absolute inset-0 z-10 flex flex-col bg-[#fff0f5]/50 overflow-y-auto overflow-x-hidden custom-scroll">
+            
+            <!-- Left: Identity Card -->
+            <div class="result-left w-full flex-none bg-white/80 backdrop-blur-md md:border-b border-pink-100 flex flex-col items-center justify-center p-4 sm:p-6 md:p-8 relative overflow-hidden">
+                <!-- Decorative BG -->
+                <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-[#FF007F] to-[#fce7f3]"></div>
+                <div class="absolute -bottom-20 -left-20 w-64 h-64 bg-pink-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30"></div>
+                
+                <div class="flip-card w-52 h-80 sm:w-56 sm:h-84 md:w-64 md:h-96 mb-4 md:mb-8 cursor-pointer group flex-shrink-0" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-inner shadow-2xl rounded-3xl">
+                        <!-- Front -->
+                        <div class="flip-front flex flex-col items-center justify-center p-3 sm:p-6 bg-white">
+                            <div class="w-16 h-16 sm:w-24 sm:h-24 rounded-full bg-pink-50 flex items-center justify-center mb-3 sm:mb-6 text-[#FF007F] group-hover:scale-110 group-hover:rotate-12 transition-all duration-300 shadow-inner">
+                                <i class="fa-solid fa-wand-magic-sparkles text-2xl sm:text-4xl"></i>
+                            </div>
+                            <h3 class="text-[#831843] serif-font italic text-base sm:text-xl mb-1 sm:mb-2 font-bold">Your Archetype</h3>
+                            <p class="text-[10px] sm:text-xs text-[#FF007F] uppercase tracking-wider animate-pulse font-bold bg-pink-100 px-2 py-0.5 sm:px-3 sm:py-1 rounded">Click to Reveal</p>
+                        </div>
+                        <!-- Back -->
+                        <div class="flip-back flex flex-col items-center justify-center p-3 sm:p-6 text-center">
+                            <i id="res-icon" class="fa-solid text-4xl sm:text-5xl text-[#FF007F] mb-2 sm:mb-4 drop-shadow-sm"></i>
+                            <h2 id="res-title" class="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#4A044E] serif-font mb-1 leading-tight"></h2>
+                            <p id="res-subtitle" class="text-[10px] text-white bg-[#FF007F] px-2 py-0.5 rounded uppercase tracking-widest mb-3 md:mb-6 font-bold shadow-sm"></p>
+                            <div class="w-12 h-1.5 bg-[#FF007F] mb-2 md:mb-4 rounded-full"></div>
+                            <p id="res-short" class="text-xs sm:text-sm text-[#831843] leading-relaxed font-medium serif-font italic"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Radar Chart -->
+                <div id="radar-wrap" class="w-full max-w-[280px] relative flex-shrink-0">
+                    <canvas id="radarChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Right: Detailed Analysis -->
+            <div class="result-right w-full flex flex-col flex-none p-4 sm:p-6 md:p-12 bg-white/40">
+                
+                <!-- Intro Text -->
+                <div class="mb-8 md:mb-12">
+                    <h3 class="text-2xl sm:text-3xl md:text-4xl serif-font text-[#4A044E] font-black mb-4 md:mb-6 border-b-4 border-pink-200 inline-block pb-1">Profile Analysis</h3>
+                    <div id="res-desc" class="text-[#4A044E] leading-loose font-medium text-justify text-sm md:text-base space-y-4 break-words">
+                        <!-- JS Injected -->
+                    </div>
+                </div>
+
+                <!-- Section: The Light -->
+                <div class="mb-6 md:mb-8 p-4 sm:p-6 md:p-8 bg-gradient-to-br from-white to-pink-50 rounded-2xl shadow-lg border border-pink-100 hover:shadow-xl transition-shadow">
+                    <h4 class="text-lg sm:text-xl serif-font text-[#be123c] font-bold mb-3 md:mb-4 flex items-center">
+                        <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#be123c] flex items-center justify-center text-white mr-3 md:mr-4 text-lg shadow-md flex-shrink-0"><i class="fa-regular fa-sun"></i></span>
+                        Highlights (光之面)
+                    </h4>
+                    <ul id="res-light" class="space-y-3 md:space-y-4 text-sm text-[#831843] pl-2 font-medium break-words">
+                        <!-- JS Injected -->
+                    </ul>
+                </div>
+
+                <!-- Section: The Shadow（去掉 overflow-hidden，保证所有卡片完整显示可滚动查看） -->
+                <div class="mb-8 md:mb-10 p-4 sm:p-6 md:p-8 bg-[#2e1020] rounded-2xl shadow-2xl text-pink-50 relative overflow-visible group">
+                    <div class="absolute -right-10 -top-10 w-40 h-40 bg-[#FF007F] rounded-full blur-3xl opacity-20 group-hover:opacity-30 transition-opacity pointer-events-none" aria-hidden="true"></div>
+                    
+                    <h4 class="text-lg sm:text-xl serif-font text-white font-bold mb-3 md:mb-4 flex items-center relative z-10">
+                        <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white mr-3 md:mr-4 text-lg backdrop-blur-sm flex-shrink-0"><i class="fa-solid fa-moon"></i></span>
+                        Shadows (影之面)
+                    </h4>
+                    <p class="text-xs text-pink-200/80 mb-4 md:mb-6 italic relative z-10">这是你潜意识里真实的欲望与不安，也是你致命吸引力的来源。</p>
+                    <div id="res-shadow" class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 relative z-10 min-h-0">
+                        <!-- JS Injected Cards -->
+                    </div>
+                </div>
+
+                <!-- Section: Advice -->
+                <div class="mb-8 md:mb-12">
+                    <h4 class="text-xs font-black text-[#FF007F] uppercase tracking-widest mb-3 md:mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-bolt"></i> Actionable Advice
+                    </h4>
+                    <div id="res-advice" class="text-[#4A044E] text-sm leading-7 md:leading-8 font-medium italic border-l-4 border-[#FF007F] pl-4 md:pl-6 bg-white/50 py-3 md:py-4 rounded-r-xl break-words">
+                        <!-- JS Injected -->
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="flex flex-wrap justify-center gap-3 sm:gap-6 border-t border-pink-200 pt-6 md:pt-8 mt-auto">
+                    <button onclick="location.reload()" class="text-xs font-black text-[#831843] hover:text-[#FF007F] uppercase tracking-widest transition-colors flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i> Retake Test
+                    </button>
+                    <span class="text-pink-300">|</span>
+                    <button id="btn-save-result" onclick="app.saveResult()" class="text-xs font-black text-[#831843] hover:text-[#FF007F] uppercase tracking-widest transition-colors flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-share-nodes"></i> Save Result
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- DATA & LOGIC ---
+        // Dimensions: D(Dom), M(Sub), L(Lust), I(Indep), A(Anxiety), R(Romance)
+
+        const questions = [
+            // Control vs Dependency
+            { t: "当伴侣在没有报备的情况下消失了半天，你的第一反应？", o: [
+                { txt: "无所谓，各自有事很正常", s: { I:6, D:0 } },
+                { txt: "会焦虑到脑补出轨/出事，疯狂联系", s: { A:7, M:3 } },
+                { txt: "不爽，觉得不被尊重、知情权被侵犯", s: { D:7, A:3 } }
+            ]},
+            { t: "在一段关系里，你更希望谁说了算？", o: [
+                { txt: "对方拿主意，我配合就好", s: { M:6, R:2 } },
+                { txt: "大事小事我都要有话语权，否则没安全感", s: { D:7, I:1 } },
+                { txt: "必须平等，谁也别压谁", s: { I:6, R:2 } }
+            ]},
+            { t: "你会不会想翻看伴侣手机/聊天记录？", o: [
+                { txt: "会，不看才不踏实，透明才有信任", s: { A:6, D:5 } },
+                { txt: "绝不，那是隐私底线", s: { I:7 } },
+                { txt: "偶尔好奇但能忍住，不想破坏信任", s: { R:4, M:3 } }
+            ]},
+            // Desire & Reality
+            { t: "性/身体亲密在你心中的分量？", o: [
+                { txt: "非常重要，不和谐或没激情会直接考虑分手", s: { L:7, R:1 } },
+                { txt: "重要，但精神契合更关键", s: { R:6, I:2 } },
+                { txt: "可以迁就对方，更在意被需要的感觉", s: { M:6, L:-2 } }
+            ]},
+            { t: "恋爱里的暧昧、吃醋、博弈，你怎么看？", o: [
+                { txt: "很享受，有张力才有吸引力", s: { L:6, D:4 } },
+                { txt: "受不了，我要的是稳定和明确的爱", s: { A:7, R:4 } },
+                { txt: "觉得幼稚，懒得玩这一套", s: { I:7 } }
+            ]},
+            // Conflict
+            { t: "吵架时你最容易怎样？", o: [
+                { txt: "冷战、回避，不想吵完再说", s: { I:7, D:2 } },
+                { txt: "情绪上头，哭闹或指责，怕被抛弃", s: { A:7, M:3 } },
+                { txt: "一定要讲清对错，占上风才安心", s: { D:7, I:1 } }
+            ]},
+            // Deep Dive
+            { t: "你内心深处最恐惧的是？", o: [{txt:"被抛弃，一个人老去", s:{A:7, M:4}}, {txt:"被吞没，失去自我和自由", s:{I:7, D:1}}, {txt:"关系死水一潭，毫无激情", s:{L:7, R:3}}] },
+            { t: "如果伴侣明显比你优秀/成功？", o: [{txt:"会嫉妒甚至想打压，受不了被比下去", s:{D:7, I:2}}, {txt:"很崇拜，甘愿做贤内助/背后的那个人", s:{M:7, R:3}}, {txt:"会努力追平，势均力敌才舒服", s:{I:6, R:4}}] },
+            { t: "你理想的相处密度？", o: [{txt:"恨不得24小时绑定，分开就焦虑", s:{A:7, L:3}}, {txt:"各过各的，少干涉", s:{I:7, R:-2}}, {txt:"亲密但保留空间，像挚友+恋人", s:{R:6, I:2}}] },
+            { t: "你怎么看承诺（结婚、一辈子）？", o: [{txt:"是契约，说了就要做到", s:{D:6, A:4}}, {txt:"当下真心就好，不必绑死", s:{L:5, I:4}}, {txt:"是美好的目标，一起努力", s:{R:6, M:3}}] },
+            { t: "分手后你会视奸前任吗？", o: [{txt:"会删干净，不想再被影响", s:{D:5, I:4}}, {txt:"会偷偷看，很难放下", s:{A:6, M:3}}, {txt:"可以当普通朋友", s:{I:6, R:2}}] },
+            { t: "你更容易被哪种人吸引？", o: [{txt:"危险、神秘、难以驾驭的", s:{L:7, M:4}}, {txt:"听话、顾家、以我为中心的", s:{D:7, A:2}}, {txt:"独立、聪明、有自己世界的", s:{I:6, R:3}}] },
+            // Fillers to ~35 logic structure
+            { t: "爱对你来说更接近？", o: [{txt:"占有与归属", s:{D:6, A:4}}, {txt:"付出与成全", s:{M:6, R:4}}, {txt:"自由与选择", s:{I:7}}] },
+            { t: "对方一再让你失望时？", o: [{txt:"更用力付出，希望感动对方", s:{M:7, A:4}}, {txt:"收心止损，保护自己", s:{I:7, D:3}}, {txt:"可能转向别人寻找满足", s:{L:6}}] },
+            { t: "你会不会刻意在朋友圈秀恩爱？", o: [{txt:"会，要让别人知道Ta是我的", s:{D:6, A:5}}, {txt:"偶尔发，记录美好", s:{R:4}}, {txt:"几乎不秀，私事不必昭告天下", s:{I:6}}] },
+            { t: "为了一段关系，你愿意改掉自己的习惯/性格吗？", o: [{txt:"愿意，爱就要磨合", s:{M:7, R:3}}, {txt:"不愿意，接受我就接受全部", s:{D:6, I:5}}, {txt:"看改什么，有底线", s:{I:4}}] },
+            { t: "你更向往哪种恋爱？", o: [{txt:"细水长流、安稳长久", s:{R:5, A:4}}, {txt:"轰轰烈烈、刻骨铭心", s:{L:7, M:2}}, {txt:"保持距离、相敬如宾", s:{I:6}}] },
+            { t: "伴侣在你面前崩溃/哭诉时？", o: [{txt:"想保护Ta，替Ta扛", s:{D:5, R:5}}, {txt:"不知道说什么，有点尴尬", s:{I:5}}, {txt:"会烦，觉得不够成熟", s:{D:2, I:4}}] },
+            { t: "你自认在感情里？", o: [{txt:"深情、专一、很难放下", s:{A:6, R:5}}, {txt:"理智、能抽身、不纠缠", s:{I:6, D:3}}, {txt:"多情、易心动、喜新不厌旧", s:{L:7}}] },
+            { t: "面对暧昧或出轨诱惑？", o: [{txt:"绝不越界，忠诚是底线", s:{D:6, A:4}}, {txt:"会心动但多半不会行动", s:{M:4, L:3}}, {txt:"看情况，关系不好时可能动摇", s:{L:6, I:3}}] },
+            { t: "你希望伴侣更像？", o: [{txt:"能宠我、罩着我的", s:{A:6, M:5}}, {txt:"听话、好掌控的", s:{D:7}}, {txt:"战友型，平等并肩", s:{I:7}}] },
+            { t: "吵完架通常谁先低头？", o: [{txt:"等对方来哄，我需要被在乎", s:{D:5, A:5}}, {txt:"我主动和好，不想冷战", s:{M:6}}, {txt:"谁错谁认，讲道理", s:{I:5}}] },
+            { t: "你有没有过「想毁掉这段关系」的冲动？", o: [{txt:"有过，越美好越不安", s:{L:4, D:2}}, {txt:"没有", s:{R:5}}, {txt:"有过，测试对方会不会离开", s:{A:4, D:3}}] },
+            { t: "钱/经济在关系里？", o: [{txt:"最好我管，心里有数", s:{D:6}}, {txt:"对方管也行，我懒得操心", s:{M:6}}, {txt:"各管各的，AA或分明", s:{I:7}}] },
+            { t: "能接受长期异地恋吗？", o: [{txt:"很难，会没安全感或想分手", s:{A:7, L:3}}, {txt:"可以，信任就好", s:{R:6}}, {txt:"无所谓，本来就需要空间", s:{I:7}}] },
+            { t: "用动物比喻自己在感情里？", o: [{txt:"猫：需要时黏，不需要时别烦我", s:{I:7, D:2}}, {txt:"狗：忠诚、需要被需要", s:{A:6, M:4}}, {txt:"狐狸：有魅力、难捉摸", s:{L:7}}] },
+            // 补足至 35 道不重复题目
+            { t: "伴侣忘了纪念日/生日，你会？", o: [{txt:"很受伤，会吵会闹要说法", s:{A:6, D:4}}, {txt:"提醒一下就好", s:{R:4, I:3}}, {txt:"无所谓，我也不记这些", s:{I:6, L:1}}] },
+            { t: "你信不信「命中注定有一个人」？", o: [{txt:"信，在等那个对的人", s:{R:6, A:4}}, {txt:"不信，关系都是经营出来的", s:{I:6, D:2}}, {txt:"半信半疑", s:{M:3, L:2}}] },
+            { t: "伴侣和异性单独吃饭/出差，你OK吗？", o: [{txt:"不OK，我会查岗会闹", s:{D:6, A:6}}, {txt:"提前说一声就接受", s:{R:4, I:3}}, {txt:"完全OK，我也要自由", s:{I:7, L:2}}] },
+            { t: "恋爱里你更怕哪一种？", o: [{txt:"付出不被看见、被抛弃", s:{M:6, A:5}}, {txt:"被控制、失去主导权", s:{D:6, I:3}}, {txt:"关系变无聊、没激情", s:{L:7, R:2}}] },
+            { t: "会为伴侣放弃更好的工作/城市吗？", o: [{txt:"会，在一起比什么都重要", s:{M:7, A:5}}, {txt:"不会，自我优先", s:{I:7, D:2}}, {txt:"看感情深浅再决定", s:{R:5, I:4}}] },
+            { t: "择偶时你更看重？", o: [{txt:"能力、地位、能罩着我", s:{D:5, I:3}}, {txt:"情绪价值、包容、会哄人", s:{R:6, M:5}}, {txt:"外表、激情、化学反应", s:{L:7, A:2}}] },
+            { t: "分手后你多久能投入新恋情？", o: [{txt:"很久，需要彻底走出来", s:{A:6, R:5}}, {txt:"很快，新欢有助于疗伤", s:{L:5, I:4}}, {txt:"没定数，看遇到什么人", s:{I:5, M:2}}] },
+            { t: "理想的求婚/结婚仪式？", o: [{txt:"盛大、被见证、有面子", s:{R:6, D:4}}, {txt:"两人私密、真诚就好", s:{M:5, R:4}}, {txt:"形式无所谓，别绑架我就行", s:{I:6, L:1}}] },
+            { t: "最后：你准备好直面潜意识了吗？", o: [{txt:"是", s:{D:1}}, {txt:"否", s:{A:1}}, {txt:"随便", s:{I:1}}] }
+        ];
+
+        const TOTAL_QUESTIONS = 35; // 总共 35 道不重复题目
+
+        // 打乱题目顺序，每次测验均为这 35 道题、不重复、顺序随机
+        function shuffleQuestions(arr) {
+            const a = arr.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        const app = {
+            scores: { D:0, M:0, L:0, I:0, A:0, R:0 },
+            idx: 0,
+            questionList: [], // 本次测验使用的 35 道题（打乱后，无重复）
+
+            start() {
+                this.questionList = shuffleQuestions(questions).slice(0, TOTAL_QUESTIONS);
+                this.idx = 0;
+                this.scores = { D:0, M:0, L:0, I:0, A:0, R:0 };
+                document.getElementById('landing').classList.add('hidden');
+                document.getElementById('quiz').classList.remove('hidden');
+                document.getElementById('quiz').classList.add('flex');
+                this.renderQ();
+            },
+
+            renderQ() {
+                const q = this.questionList[this.idx];
+                document.getElementById('q-num').innerText = (this.idx + 1).toString().padStart(2, '0');
+                document.getElementById('progress-bar').style.width = `${((this.idx)/TOTAL_QUESTIONS)*100}%`;
+                
+                const container = document.getElementById('question-container');
+                container.classList.remove('fade-enter');
+                void container.offsetWidth; // trigger reflow
+                container.classList.add('fade-enter');
+
+                document.getElementById('q-text').innerText = q.t;
+                
+                const list = document.getElementById('options-list');
+                list.innerHTML = '';
+                q.o.forEach((opt) => {
+                    const btn = document.createElement('div');
+                    btn.className = "option-card cursor-pointer bg-white p-4 sm:p-5 rounded-2xl shadow-sm flex items-center gap-3 sm:gap-4 group relative overflow-hidden min-h-[48px] touch-manipulation";
+                    btn.innerHTML = `
+                        <div class="option-indicator w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-pink-200 flex items-center justify-center transition-all group-hover:border-[#FF007F] z-10 flex-shrink-0">
+                            <div class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-white"></div>
+                        </div>
+                        <span class="text-[#4A044E] font-medium text-sm md:text-base group-hover:text-[#FF007F] z-10 break-words text-left">${opt.txt}</span>
+                    `;
+                    btn.onclick = () => {
+                        btn.classList.add('selected');
+                        setTimeout(() => this.handle(opt.s), 250);
+                    };
+                    list.appendChild(btn);
+                });
+            },
+
+            handle(s) {
+                for(let k in s) this.scores[k] += s[k];
+                this.idx++;
+                if(this.idx < this.questionList.length) {
+                    this.renderQ();
+                    document.querySelector('#quiz .custom-scroll').scrollTop = 0;
+                } else {
+                    this.finish();
+                }
+            },
+
+            finish() {
+                document.getElementById('quiz').classList.add('hidden');
+                document.getElementById('quiz').classList.remove('flex');
+                document.getElementById('loading').classList.remove('hidden');
+                document.getElementById('loading').classList.add('flex');
+                setTimeout(() => this.showResult(), 2500);
+            },
+
+            showResult() {
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('loading').classList.remove('flex');
+                document.getElementById('result').classList.remove('hidden');
+                document.getElementById('result').classList.add('flex');
+                const norm = {};
+                const max = 85;
+                for(let k in this.scores) norm[k] = Math.min(100, Math.round((this.scores[k]/max)*100));
+                this.generateContent(norm);
+                this.renderChart(norm);
+            },
+
+            generateContent(s) {
+                let arch = {};
+                if(s.D > 70) arch = { t: "掌控型人格", s: "主权者", i: "fa-chess-queen", d: "你在亲密关系中表现出较强的<strong>控制欲</strong>与主导需求，心理学上常与「高权力需求」相关：你需要通过掌控感来缓解焦虑、确认自我价值。你习惯做保护者与决策者，难以示弱，但一旦认定会非常护短。要注意的是，过度控制会触发伴侣的<strong>回避</strong>或反抗，关系容易陷入权力博弈。" };
+                else if(s.M > 70) arch = { t: "付出型人格", s: "共情者", i: "fa-leaf", d: "你的<strong>共情能力</strong>很强，习惯通过付出与迁就来维系关系，在依恋理论中接近「讨好型」或高顺从。你善于提供情绪价值，容易把伴侣的需求放在自己之上，但长期压抑自我需求可能导致<strong>共依存</strong>（Codependency）——即通过对方的依赖来获得存在感。爱别人之前，需要先建立清晰的<strong>自我边界</strong>。" };
+                else if(s.I > 70) arch = { t: "疏离型人格", s: "独行者", i: "fa-cat", d: "你高度看重<strong>个人空间与边界</strong>，在依恋类型上偏「回避型」：亲密会让你不安，你习惯用距离感保护自己。爱情对你来说是锦上添花而非雪中送炭，若即若离反而让你更有吸引力。这种模式可能源于早期经历中的「靠近即受伤」，潜意识里用<strong>情感隔离</strong>作为防御。适度依赖并不会削弱你的独立，反而能让关系更真实。" };
+                else if(s.L > 70) arch = { t: "激情型人格", s: "追逐者", i: "fa-fire", d: "你在关系中强烈追求<strong>激情、新鲜感与感官刺激</strong>，对平淡和例行公事容易厌倦。心理学上这与「感觉寻求」（Sensation Seeking）倾向有关：你需要高唤醒度的体验才能感到满足。你的爱是炽热的、有时带有占有欲或竞争欲，但长期关系往往需要从激情过渡到<strong>亲密+承诺</strong>（斯滕伯格三角），学会在稳定中创造惊喜，能减少关系倦怠。" };
+                else if(s.A > 70) arch = { t: "焦虑型依恋", s: "藤蔓型", i: "fa-infinity", d: "你在亲密关系中容易<strong>焦虑型依恋</strong>：渴望极度亲密、害怕被抛弃，会通过黏人、确认、甚至情绪化来获取安全感。心理学上这与早期依恋经历有关——若曾经历不稳定或忽视，成年后更容易「过度激活」依恋系统。你的爱浓烈而专注，但若伴侣偏回避，容易形成<strong>焦虑-回避</strong>的追逃模式。学习自我安抚、降低对「对方回应」的依赖，有助于建立更安全的关系。" };
+                else arch = { t: "平衡型", s: "谋士型", i: "fa-scale-balanced", d: "你在控制与顺从、激情与稳定之间相对平衡，接近<strong>安全型依恋</strong>的某些特质：既能亲密也能独立，重视平等与沟通。你追求势均力敌的伴侣关系，把爱情视为合作而非占有。继续保持<strong>边界感</strong>与<strong>情绪觉察</strong>，在关系里既投入又不过度融合，是维持健康关系的关键。" };
+
+                document.getElementById('res-title').innerText = arch.t;
+                document.getElementById('res-subtitle').innerText = arch.s;
+                document.getElementById('res-short').innerText = arch.d.replace(/<strong>|<\/strong>/g, '');
+                document.getElementById('res-icon').className = `fa-solid ${arch.i} text-5xl text-[#FF007F] mb-4 drop-shadow-sm`;
+
+                const modeDom = s.D > s.M ? '主导型' : '配合型';
+                const modeRom = s.L > s.R ? '激情优先' : '温情/承诺优先';
+                const attachNote = s.I > 55 ? '你潜意识里对「过度亲密」有警惕，更习惯保留自我空间（偏回避倾向）。' : (s.A > 55 ? '你潜意识里渴望被紧紧需要，害怕被抛弃（偏焦虑倾向）。' : '你在亲密与独立之间相对灵活。');
+                document.getElementById('res-desc').innerHTML = `<p>${arch.d}</p><p class="mt-4">从六维分数看，你的恋爱模式整体偏<strong class="text-[#FF007F] bg-pink-100 px-1 rounded">${modeDom}</strong>、<strong class="text-[#FF007F] bg-pink-100 px-1 rounded">${modeRom}</strong>。${attachNote}</p><p class="mt-2 text-sm opacity-90">本结果基于依恋理论、关系动力等简化模型，仅供自我觉察与讨论，不替代专业评估。</p>`;
+
+                const l = [];
+                if(s.D > 50) l.push("<strong>高担当与决策力：</strong>遇事不慌，能扛事、能给方向，在关系里是可靠的「定心丸」，伴侣容易产生依赖与信任。");
+                if(s.M > 50) l.push("<strong>高共情与情绪价值：</strong>你能敏锐觉察对方需求并给予回应，善于包容与迁就，在依恋理论中属于「照顾型」伴侣，容易让人感到被理解。");
+                if(s.I > 50) l.push("<strong>边界清晰与独立人格：</strong>你有自己的世界与节奏，不会过度黏人，这种「可接近但不可完全拥有」的特质往往能维持长期吸引力。");
+                if(s.L > 50) l.push("<strong>激情与张力：</strong>你重视欲望与化学反应，能主动制造浪漫与刺激，关系不易陷入无聊，伴侣容易感到被渴望。");
+                if(s.A > 50) l.push("<strong>高投入与忠诚：</strong>一旦认定便很难轻易放手，你会把对方放在重要位置，伴侣能感受到「被坚定选择」的安全感。");
+                if(s.R > 50) l.push("<strong>仪式感与经营意识：</strong>你愿意为关系花心思，懂得在平淡中制造浪漫，有利于长期关系的满意度与稳定性。");
+                document.getElementById('res-light').innerHTML = l.slice(0,4).map(i => `<li class="flex items-start"><span class="text-[#be123c] mr-2 text-lg">•</span><span>${i}</span></li>`).join('');
+
+                const sh = [];
+                if(s.D > 60) sh.push({t:"控制欲与权力焦虑", d:"不仅想管行为，还可能想管想法与社交。心理学上常与「低控制感」或童年经历有关：通过掌控他人来获得安全感。容易引发伴侣的逆反或隐瞒，破坏信任。"});
+                if(s.M > 60) sh.push({t:"讨好与自我压抑", d:"习惯委屈自己成全对方，潜意识里可能把「被需要」等同于「被爱」。长期可能形成共依存（Codependency），或积累怨气后爆发。需要练习表达需求与设定边界。"});
+                if(s.I > 60) sh.push({t:"情感隔离与假性亲密", d:"表面随和，内心难以真正敞开，习惯用冷淡、回避来保护自己（防御机制中的「情感隔离」）。伴侣可能感到「走不进你心里」，关系容易停留在浅层。"});
+                if(s.L > 60) sh.push({t:"刺激寻求与关系倦怠", d:"对平淡敏感，阈值较高，容易在稳定期感到无聊或想寻求新鲜刺激。可对应心理学中的「感觉寻求」或激情消退后的适应问题，需在关系中主动创造变化而非向外寻找。"});
+                if(s.A > 60) sh.push({t:"分离焦虑与过度激活", d:"依恋理论中的「焦虑型」：需要频繁确认被爱，害怕被抛弃。可能表现为黏人、查岗、情绪化，反而把伴侣推远。学习自我安抚与「安全基地」内化有助于缓解。"});
+                sh.push({t:"投射与理想化", d:"心理学中的「投射」：有时你爱的不是对方本人，而是你投射出的理想形象或童年未完成的渴望。觉察这一点，能减少对伴侣的过度期待与失望。"});
+                
+                document.getElementById('res-shadow').innerHTML = sh.map(k => `
+                    <div class="bg-black/20 p-4 rounded-xl border border-white/10 hover:bg-black/30 transition-colors overflow-visible">
+                        <h5 class="text-[#FF007F] font-bold text-sm mb-1 uppercase tracking-wider">${k.t}</h5>
+                        <p class="text-xs text-pink-100 leading-snug break-words">${k.d}</p>
+                    </div>
+                `).join('');
+
+                let adv = "";
+                if(s.A > 60) adv = "建议：① 学习<strong>课题分离</strong>（阿德勒）：对方的情绪与选择是Ta的课题，你的价值不取决于Ta是否秒回或永远不离开。② 建立「安全基地」内化：通过自我关怀、兴趣爱好与社交，减少对单一伴侣的依赖。③ 若反复陷入焦虑-回避型关系，可考虑与咨询师探讨早期依恋经历。";
+                else if(s.I > 60) adv = "建议：① 适度<strong>暴露脆弱</strong>：真正的亲密需要一定程度的敞开，可以从小事开始练习表达需求与感受。② 区分「独立」与「疏离」：独立是能依赖也能不依赖；疏离是用距离避免受伤。③ 若伴侣抱怨「走不近你」，可反思是否在用冷漠作为防御机制。";
+                else if(s.D > 60) adv = "建议：① 区分「照顾」与「控制」：前者是对方需要时你在；后者是对方必须按你的方式来。② 练习<strong>放权</strong>：让伴侣在一些事上做主，你只表达偏好而非决定。③ 觉察「失控焦虑」从何而来，必要时可与专业人士探讨。";
+                else if(s.M > 60) adv = "建议：① 建立<strong>自我边界</strong>：先满足自己的基本需求，再考虑对方，否则长期会掏空自己。② 练习说「不」与表达不满：真正的亲密包含冲突与协商，一味迁就反而会积累怨气。③ 警惕共依存：你的价值不取决于对方有多需要你。";
+                else if(s.L > 60) adv = "建议：① 在稳定关系中主动制造<strong>新鲜感</strong>（新活动、深度对话、小惊喜），而非只在换人时寻找刺激。② 了解斯滕伯格的爱情三角：激情会随时间减退，亲密与承诺需要刻意经营。③ 区分「心动」与「值得长期投入」，减少因倦怠而冲动决策。";
+                else adv = "建议：保持当下的<strong>边界感</strong>与<strong>情绪觉察</strong>，在关系里既投入又不过度融合。若某一阵营分数接近，可重点看「影之面」里提到的部分，做一点小练习即可。";
+                document.getElementById('res-advice').innerHTML = adv;
+            },
+
+            renderChart(d) {
+                const ctx = document.getElementById('radarChart').getContext('2d');
+                let gradient = ctx.createLinearGradient(0, 0, 0, 300);
+                gradient.addColorStop(0, 'rgba(255, 0, 127, 0.5)');
+                gradient.addColorStop(1, 'rgba(190, 18, 60, 0.2)');
+                new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['控制', '顺从', '欲望', '独立', '焦虑', '浪漫'],
+                        datasets: [{
+                            data: [d.D, d.M, d.L, d.I, d.A, d.R],
+                            backgroundColor: gradient,
+                            borderColor: '#FF007F',
+                            borderWidth: 2,
+                            pointBackgroundColor: '#4A044E',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: '#FF007F'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                angleLines: { display: false },
+                                grid: { color: 'rgba(74, 4, 78, 0.1)' },
+                                pointLabels: { font: { size: window.innerWidth < 768 ? 9 : 11, family: 'Montserrat', weight: 'bold' }, color: '#831843' },
+                                ticks: { display: false, backdropColor: 'transparent' }
+                            }
+                        },
+                        plugins: { legend: { display: false } },
+                        animation: { duration: 2000, easing: 'easeOutQuart' }
+                    }
+                });
+            },
+
+            saveResult() {
+                const title = document.getElementById('res-title')?.innerText || '';
+                const subtitle = document.getElementById('res-subtitle')?.innerText || '';
+                const desc = document.getElementById('res-desc')?.innerText?.replace(/\s+/g, ' ').trim() || '';
+                const lightEl = document.getElementById('res-light');
+                const light = lightEl ? [...lightEl.querySelectorAll('li')].map(li => li.innerText.trim()).join('\n  ') : '';
+                const shadowEl = document.getElementById('res-shadow');
+                const shadow = shadowEl ? [...shadowEl.querySelectorAll('h5, p')].map(el => el.innerText.trim()).filter(Boolean).join('\n  ') : '';
+                const advice = document.getElementById('res-advice')?.innerText?.replace(/\s+/g, ' ').trim() || '';
+                const text = [
+                    'Love & Shadow · 恋爱人格光影解析',
+                    '────────────────────────',
+                    title + ' · ' + subtitle,
+                    '',
+                    '【简述】',
+                    document.getElementById('res-short')?.innerText || '',
+                    '',
+                    '【详细解析】',
+                    desc,
+                    '',
+                    '【光之面】',
+                    light || '(无)',
+                    '',
+                    '【影之面】',
+                    shadow || '(无)',
+                    '',
+                    '【建议】',
+                    advice,
+                    '',
+                    '────────────────────────',
+                    '本结果仅供自我觉察与讨论，不替代专业评估。'
+                ].join('\n');
+                const doCopy = () => {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        return navigator.clipboard.writeText(text).then(() => true).catch(() => false);
+                    }
+                    return Promise.resolve(false);
+                };
+                const doDownload = () => {
+                    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = 'Love-Shadow-Result-' + new Date().toISOString().slice(0,10) + '.txt';
+                    a.click();
+                    URL.revokeObjectURL(a.href);
+                };
+                doCopy().then(ok => {
+                    if (ok) {
+                        const btn = document.getElementById('btn-save-result');
+                        const orig = btn.innerHTML;
+                        btn.innerHTML = '<i class="fa-solid fa-check"></i> 已复制';
+                        btn.classList.add('text-green-600');
+                        setTimeout(() => { btn.innerHTML = orig; btn.classList.remove('text-green-600'); }, 2000);
+                    } else {
+                        doDownload();
+                        const btn = document.getElementById('btn-save-result');
+                        const orig = btn.innerHTML;
+                        btn.innerHTML = '<i class="fa-solid fa-file-arrow-down"></i> 已下载';
+                        setTimeout(() => { btn.innerHTML = orig; }, 2000);
+                    }
+                }).catch(() => { doDownload(); });
+            }
+        };
+    </script>
+</body>
+</html>
